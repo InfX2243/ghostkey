@@ -3,14 +3,14 @@ import AnimatedSection from './AnimatedSection'
 
 export default function ProductPreviewSection() {
   return (
-    <AnimatedSection id="preview" className="mx-auto max-w-7xl px-6 py-16 sm:px-8 lg:px-12">
-      <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
+    <AnimatedSection id="preview" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
+      <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
         <div className="space-y-6">
           <p className="text-sm uppercase tracking-[0.35em] text-vaulix-accent/80">Product preview</p>
           <h2 className="text-3xl font-semibold sm:text-4xl">Simple, secure password management</h2>
           <p className="text-base leading-8 text-vaulix-secondary-text max-w-2xl">Store credentials, generate strong passwords, and securely manage sensitive information through a fast and minimal interface designed for everyday use.</p>
 
-          <div className="mt-8 grid gap-4 sm:grid-cols-2">
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <div className="rounded-3xl border border-vaulix-surface-bg bg-vaulix-dark-card/80 p-5">
               <div className="flex items-start gap-3">
                 <div className="rounded-2xl bg-vaulix-accent/10 p-3 text-vaulix-accent">

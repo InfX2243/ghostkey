@@ -42,11 +42,11 @@ export default function GatewayPage({ vaultExists, vaults, onCreateVault, onCont
 
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(77,214,255,0.06),_transparent_40%),linear-gradient(180deg,#0B0F14_0%,#111827_100%)] text-vaulix-main-text flex flex-col">
-      <main className="flex-1 flex items-center justify-center">
-        <div className="w-full max-w-6xl px-6 py-12 sm:px-8 lg:px-12">
+      <main className="flex flex-1 items-center justify-center">
+        <div className="w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-12 lg:px-12">
           {!isCreating && (
             <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-              <img src={vaulixIconText} alt="Vaulix" className="h-8 w-auto" />
+              <img src={vaulixIconText} alt="Vaulix" className="h-7 w-auto sm:h-8" />
               <button
                 onClick={onBack}
                 className="inline-flex items-center gap-2 rounded-2xl border border-vaulix-surface-bg bg-vaulix-dark-card/80 px-4 py-2 text-sm text-vaulix-secondary-text hover:border-vaulix-accent hover:text-vaulix-main-text"
@@ -58,7 +58,7 @@ export default function GatewayPage({ vaultExists, vaults, onCreateVault, onCont
           )}
 
           {!isCreating ? (
-            <div className="grid gap-6 md:grid-cols-3">
+            <div className="grid gap-5 md:grid-cols-3">
               <Card
                 Icon={PlusSquare}
                 title="Create a vault"
@@ -199,9 +199,9 @@ function Card({ Icon, title, description, cta, onClick, tone, disabled }: { Icon
 
   return (
     <div
-      className={`rounded-3xl border border-vaulix-surface-bg bg-vaulix-dark-card/80 p-7 shadow-sm transition-all ${
+      className={`flex min-h-[260px] flex-col rounded-3xl border border-vaulix-surface-bg bg-vaulix-dark-card/80 p-6 shadow-sm transition-all sm:p-7 ${
         disabled ? 'opacity-70 cursor-not-allowed' : 'hover:-translate-y-1 hover:border-vaulix-accent/60'
-      } min-h-[260px] flex flex-col`}
+      }`}
     >
       <div className="flex items-start gap-4">
         <div className="rounded-2xl p-3 bg-vaulix-accent/10">
@@ -213,11 +213,11 @@ function Card({ Icon, title, description, cta, onClick, tone, disabled }: { Icon
         </div>
       </div>
 
-      <div className="mt-auto pt-8 flex items-center justify-between">
-        <button onClick={onClick} disabled={disabled} className={`rounded-2xl px-5 py-2.5 font-semibold transition-all ${toneClass}`}>
+      <div className="mt-auto flex items-center justify-between pt-8">
+        <button onClick={onClick} disabled={disabled} className={`w-full rounded-2xl px-5 py-2.5 text-center font-semibold transition-all sm:w-auto ${toneClass}`}>
           {cta}
         </button>
-        <div className="text-xs text-vaulix-secondary-text">{disabled ? 'Unavailable' : ''}</div>
+        <div className="hidden text-xs text-vaulix-secondary-text sm:block">{disabled ? 'Unavailable' : ''}</div>
       </div>
     </div>
   )

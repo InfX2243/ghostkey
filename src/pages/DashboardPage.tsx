@@ -1,5 +1,5 @@
 import React from 'react'
-import { Plus, Settings as SettingsIcon, LogOut, Search, ShieldCheck, Sparkles, Eye, EyeOff, Copy, Check, Download, Pencil, Trash2 } from 'lucide-react'
+import { Plus, Settings as SettingsIcon, LogOut, Search, ShieldCheck, Sparkles, Eye, EyeOff, Copy, Check, Download, Pencil, Trash2, Menu, X } from 'lucide-react'
 import { addCredential, deleteCredential, deserializeVault, resetMasterPasswordWithRecovery, rotateRecoveryWithMasterPassword, serializeVaultToBinary, unlockVault, updateCredential, type RecoveryPayloadLike, type VaultEntry } from '../lib/vaultContainer'
 import { deserializeRecoveryFromBinary, serializeRecoveryToBinary } from '../lib/recoveryContainer'
 import { loadVaultById, loadVlxLocal, saveVault, saveVlxLocal, type VaultRecord } from '../lib/vaultStorage'
@@ -32,6 +32,7 @@ export default function DashboardLayout({ activeVaultId, vaults, currentPage, se
   const [currentVaultRecord, setCurrentVaultRecord] = React.useState<VaultRecord | null>(null)
   const [showSwitchModal, setShowSwitchModal] = React.useState(false)
   const [showDeleteModal, setShowDeleteModal] = React.useState(false)
+  const [showMobileMenu, setShowMobileMenu] = React.useState(false)
   const [timeLeft, setTimeLeft] = React.useState(AUTO_LOCK_SECONDS)
   const expiresAtRef = React.useRef<number | null>(null)
   const lockTriggeredRef = React.useRef(false)
@@ -251,6 +252,37 @@ export default function DashboardLayout({ activeVaultId, vaults, currentPage, se
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
+        <div className="border-b border-vaulix-surface-bg bg-vaulix-dark-card/80 px-4 py-3 md:hidden">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <img src={vaulixIcon} alt="Vaulix" className="h-6 w-6" />
+              <div>
+                <p className="text-sm font-semibold">{vaultName}</p>
+                <p className="text-[11px] text-vaulix-secondary-text">Vault controls</p>
+              </div>
+            </div>
+            <button
+              onClick={() => setShowMobileMenu((prev) => !prev)}
+              className="rounded-xl border border-vaulix-surface-bg p-2 text-vaulix-secondary-text"
+              aria-label={showMobileMenu ? 'Close vault menu' : 'Open vault menu'}
+            >
+              {showMobileMenu ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+          </div>
+          {showMobileMenu && (
+            <div className="mt-3 grid gap-2 rounded-2xl border border-vaulix-surface-bg bg-vaulix-main-bg/20 p-3">
+              <button onClick={() => { setCurrentPage('dashboard'); setShowMobileMenu(false) }} className={`w-full rounded-xl px-4 py-2 text-left ${currentPage === 'dashboard' ? 'bg-vaulix-accent text-vaulix-dark-bg font-semibold' : 'text-vaulix-secondary-text'}`}>Vault</button>
+              <button onClick={() => { setCurrentPage('settings'); setShowMobileMenu(false) }} className={`w-full rounded-xl px-4 py-2 text-left ${currentPage === 'settings' ? 'bg-vaulix-accent text-vaulix-dark-bg font-semibold' : 'text-vaulix-secondary-text'}`}>Settings</button>
+              <button onClick={() => { setShowSwitchModal(true); setShowMobileMenu(false) }} className="w-full rounded-xl px-4 py-2 text-left text-vaulix-secondary-text">Switch Vault</button>
+              {isUnlocked && (
+                <button onClick={() => { setShowDeleteModal(true); setShowMobileMenu(false) }} className="w-full rounded-xl px-4 py-2 text-left text-red-300">
+                  Delete Vault
+                </button>
+              )}
+              <button onClick={onLock} className="w-full rounded-xl px-4 py-2 text-left text-vaulix-secondary-text">Lock Vault</button>
+            </div>
+          )}
+        </div>
         <header className="border-b border-vaulix-surface-bg bg-vaulix-dark-card/80 px-5 py-4 sm:px-8">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="w-full max-w-2xl">
@@ -264,20 +296,10 @@ export default function DashboardLayout({ activeVaultId, vaults, currentPage, se
                 <p className="text-[11px] uppercase tracking-[0.2em] text-vaulix-secondary-text">Auto lock</p>
                 <div className="mt-1 flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4" />
-                  <span className="font-mono text-sm font-semibold">{timerLabel}</span>
+                  <span className="text-sm font-semibold">{timerLabel}</span>
                 </div>
               </div>
             )}
-            <div className="flex w-full max-w-[430px] items-center gap-3">
-              <button onClick={handleExportVault} disabled={!serializedVlx} className="btn-secondary flex w-full items-center justify-center gap-2 rounded-2xl py-3 disabled:cursor-not-allowed disabled:opacity-50">
-                <Download className="h-4 w-4" />
-                Export .vlx
-              </button>
-              <button onClick={handleAddCredential} disabled={!isUnlocked} className="btn-accent flex w-full items-center justify-center gap-2 rounded-2xl py-3 disabled:cursor-not-allowed disabled:opacity-50">
-                <Plus className="h-4 w-4" />
-                Add Credential
-              </button>
-            </div>
           </div>
         </header>
 
@@ -299,6 +321,27 @@ export default function DashboardLayout({ activeVaultId, vaults, currentPage, se
           )}
           {currentPage === 'settings' && <SettingsPage />}
         </main>
+
+        <div className="pointer-events-none fixed bottom-4 right-4 z-30 flex flex-col gap-2">
+          <button
+            onClick={handleExportVault}
+            disabled={!serializedVlx}
+            className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-vaulix-surface-bg bg-vaulix-dark-card/95 text-vaulix-main-text shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+            aria-label="Export vault"
+            title="Export .vlx"
+          >
+            <Download className="h-5 w-5" />
+          </button>
+          <button
+            onClick={handleAddCredential}
+            disabled={!isUnlocked}
+            className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-vaulix-accent text-vaulix-dark-bg shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+            aria-label="Add credential"
+            title="Add credential"
+          >
+            <Plus className="h-5 w-5" />
+          </button>
+        </div>
       </div>
 
       {showAddModal && (
@@ -382,41 +425,47 @@ function VaultDashboard({ vaultName, entries, isUnlocked, unlockInput, onUnlockI
   onEditCredential: (entry: VaultEntry) => void
   onDeleteCredential: (entryId: string) => void
 }) {
+  if (!isUnlocked) {
+    return (
+      <div className="space-y-6">
+        <section className="rounded-3xl border border-vaulix-surface-bg bg-vaulix-dark-card/90 px-6 py-8 sm:px-8 sm:py-10">
+          <div className="mx-auto max-w-lg text-center">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-vaulix-accent/10 text-vaulix-accent">
+              <img src={vaulixIcon} alt="Vaulix" className="h-8 w-auto" />
+            </div>
+            <p className="text-xs uppercase tracking-[0.28em] text-vaulix-accent/80">Active Vault</p>
+            <h2 className="mt-3 text-2xl font-semibold sm:text-3xl">{vaultName}</h2>
+            <p className="mx-auto mt-3 text-sm leading-7 text-vaulix-secondary-text">Enter your master password to unlock and access credentials immediately.</p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <input type="password" value={unlockInput} onChange={(e) => onUnlockInputChange(e.target.value)} className="input flex-1" placeholder="Master password" />
+              <button onClick={onUnlock} className="btn-primary">Unlock vault</button>
+            </div>
+            <button onClick={onForgotPassword} className="mt-4 text-sm text-vaulix-secondary-text underline underline-offset-4 hover:text-vaulix-main-text">
+              Forgot password?
+            </button>
+            {unlockError && <p className="mt-3 text-sm text-red-500">{unlockError}</p>}
+          </div>
+        </section>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-6">
       <section className="welcome-rise rounded-3xl border border-vaulix-surface-bg bg-vaulix-dark-card/85 p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-sm uppercase tracking-[0.3em] text-vaulix-accent/80">Welcome back</p>
-            <h2 className="mt-3 text-3xl font-semibold">{vaultName}</h2>
-            <p className="mt-3 text-sm leading-7 text-vaulix-secondary-text">Your private vault is ready. Unlock to view and manage credentials.</p>
+            <h2 className="mt-3 text-2xl font-semibold sm:text-3xl">{vaultName}</h2>
+            <p className="mt-3 text-sm leading-7 text-vaulix-secondary-text">Your vault is unlocked. Search, reveal, copy, edit, and protect credentials from one place.</p>
           </div>
-          <div className="rounded-2xl border border-vaulix-surface-bg bg-vaulix-main-bg/20 px-4 py-3 text-right">
+          <div className="rounded-2xl border border-vaulix-surface-bg bg-vaulix-main-bg/20 px-4 py-3 text-left sm:text-right">
             <p className="text-xs uppercase tracking-[0.2em] text-vaulix-secondary-text">Stored</p>
             <p className="mt-1 text-lg font-semibold text-vaulix-main-text">{entries.length} credentials</p>
           </div>
         </div>
       </section>
-
-      {!isUnlocked ? (
-        <section className="rounded-3xl border border-vaulix-surface-bg bg-vaulix-dark-card/85 px-8 py-10">
-          <div className="mx-auto max-w-lg text-center">
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-vaulix-accent/10 text-vaulix-accent">
-              <img src={vaulixIcon} alt="Vaulix" className="h-8 w-auto" />
-            </div>
-            <h3 className="text-2xl font-semibold">Unlock your vault</h3>
-            <p className="mx-auto mt-3 text-sm leading-7 text-vaulix-secondary-text">Enter your master password to decrypt credentials for this session.</p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <input type="password" value={unlockInput} onChange={(e) => onUnlockInputChange(e.target.value)} className="input flex-1" placeholder="Master password" />
-              <button onClick={onUnlock} className="btn-primary">Unlock</button>
-            </div>
-            <button onClick={onForgotPassword} className="mt-4 text-sm text-vaulix-secondary-text hover:text-vaulix-main-text underline underline-offset-4">
-              Forgot password?
-            </button>
-            {unlockError && <p className="mt-3 text-sm text-red-500">{unlockError}</p>}
-          </div>
-        </section>
-      ) : entries.length === 0 ? (
+      {entries.length === 0 ? (
         <section className="rounded-3xl border border-vaulix-surface-bg bg-vaulix-dark-card/85 px-8 py-12 text-center">
           <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-vaulix-accent/10 text-vaulix-accent">
             <Sparkles className="h-6 w-6" />
@@ -433,16 +482,6 @@ function VaultDashboard({ vaultName, entries, isUnlocked, unlockInput, onUnlockI
       ) : (
         <CredentialList entries={entries} onEdit={onEditCredential} onDelete={onDeleteCredential} />
       )}
-
-      <section className="grid gap-4 lg:grid-cols-3">
-        <div className="rounded-2xl border border-vaulix-surface-bg bg-vaulix-dark-card/75 p-5">
-          <div className="mb-3 flex items-center gap-2 text-vaulix-accent">
-            <ShieldCheck className="h-4 w-4" />
-            <p className="text-sm font-semibold">Encryption Active</p>
-          </div>
-          <p className="text-sm leading-6 text-vaulix-secondary-text">Credentials remain encrypted at rest inside your local `.vlx` container.</p>
-        </div>
-      </section>
     </div>
   )
 }
@@ -584,7 +623,7 @@ function CredentialList({ entries, onEdit, onDelete }: { entries: VaultEntry[]; 
               <h3 className="text-lg font-semibold">{entry.service}</h3>
               <p className="mt-1 text-sm text-vaulix-secondary-text">{entry.username}</p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="grid w-full grid-cols-4 gap-2 sm:flex sm:w-auto sm:items-center">
               <button onClick={() => onEdit(entry)} className="rounded-xl border border-vaulix-surface-bg px-3 py-1.5 text-xs text-vaulix-secondary-text hover:text-vaulix-main-text">
                 <Pencil className="h-4 w-4" />
               </button>

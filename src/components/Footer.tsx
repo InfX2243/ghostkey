@@ -18,14 +18,14 @@ export default function Footer() {
             <a href="#features" className="hover:text-vaulix-main-text">Features</a>
             <a href="#security" className="hover:text-vaulix-main-text">Security</a>
             <a href="#about" className="hover:text-vaulix-main-text">About</a>
-            <a href="https://github.com/yourgithubusername/vaulix" target="_blank" rel="noreferrer" className="hover:text-vaulix-main-text">GitHub</a>
+            <a href="https://github.com/InfX2243/vaulix" target="_blank" rel="noreferrer" className="hover:text-vaulix-main-text">GitHub</a>
             <a href="#contact" className="hover:text-vaulix-main-text">Contact</a>
           </div>
         </div>
 
         <div className="mt-10 flex flex-col gap-4 border-t border-vaulix-surface-bg/20 pt-6 text-sm text-vaulix-secondary-text sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Vaulix. Privacy-first password security.</p>
-          <p>Built and maintained by @yourgithubusername</p>
+          <p>Built and maintained by InfX2243.</p>
         </div>
       </div>
     </footer>

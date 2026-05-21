@@ -2,20 +2,20 @@ import { ArrowRight, ShieldCheck, Cloud, Lock } from 'lucide-react'
 
 export default function HeroSection({ onLaunch }: { onLaunch: () => void }) {
   return (
-    <section className="relative overflow-hidden pt-8">
+    <section className="relative overflow-hidden pt-4 sm:pt-8">
       <div className="absolute inset-x-0 top-0 h-96 bg-[radial-gradient(circle_at_center,_rgba(77,214,255,0.14),_transparent_45%)] pointer-events-none" />
-      <div className="mx-auto max-w-7xl px-6 py-16 sm:px-8 lg:px-12 grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
+      <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:px-12">
         <div className="space-y-6">
           <p className="text-sm uppercase tracking-[0.35em] text-vaulix-accent/90">Zero-knowledge password vault</p>
-          <h1 className="text-4xl font-extrabold sm:text-5xl lg:text-6xl leading-tight">Security that stays with you.</h1>
+          <h1 className="text-3xl font-extrabold leading-tight sm:text-5xl lg:text-6xl">Security that stays with you.</h1>
           <p className="max-w-2xl text-base leading-8 text-vaulix-secondary-text">Vaulix is a zero-knowledge password vault built for modern privacy and security. Your passwords are encrypted locally in your browser, giving you complete ownership of your data.</p>
 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-            <button onClick={onLaunch} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-vaulix-accent text-vaulix-dark-bg px-6 py-3 font-semibold shadow-[0_14px_40px_rgba(77,214,255,0.16)] hover:shadow-[0_18px_48px_rgba(77,214,255,0.22)] transition-shadow">
+            <button onClick={onLaunch} className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-vaulix-accent px-6 py-3 font-semibold text-vaulix-dark-bg shadow-[0_14px_40px_rgba(77,214,255,0.16)] transition-shadow hover:shadow-[0_18px_48px_rgba(77,214,255,0.22)] sm:w-auto">
               Launch Vaulix
               <ArrowRight className="h-4 w-4" />
             </button>
-            <a href="#features" className="inline-flex items-center justify-center rounded-2xl border border-vaulix-surface-bg px-6 py-3 text-sm text-vaulix-secondary-text hover:border-vaulix-accent hover:text-vaulix-main-text transition-all">Learn More</a>
+            <a href="#features" className="inline-flex w-full items-center justify-center rounded-2xl border border-vaulix-surface-bg px-6 py-3 text-sm text-vaulix-secondary-text transition-all hover:border-vaulix-accent hover:text-vaulix-main-text sm:w-auto">Learn More</a>
           </div>
 
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
@@ -35,7 +35,7 @@ export default function HeroSection({ onLaunch }: { onLaunch: () => void }) {
           </div>
         </div>
 
-        <div className="relative">
+        <div className="relative mt-2 lg:mt-0">
           <div className="rounded-[2.5rem] border border-vaulix-accent/10 bg-vaulix-dark-card/95 p-6 shadow-2xl shadow-black/30">
             <div className="mb-5 flex items-center justify-between rounded-3xl bg-[#0f1623] px-5 py-4 text-sm text-vaulix-secondary-text">
               <span>Vault overview</span>

@@ -1,4 +1,5 @@
- 
+import vaulixIcon from '../assets/vaulix-icon.svg'
+import vaulixText from '../assets/vaulix-text.svg'
 
 export default function Footer() {
   return (
@@ -6,7 +7,10 @@ export default function Footer() {
       <div className="mx-auto max-w-7xl px-6 py-10 sm:px-8 lg:px-12">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-2">
-            <div className="text-lg font-semibold text-vaulix-accent">Vaulix</div>
+            <div className="flex items-center gap-2">
+              <img src={vaulixIcon} alt="Vaulix icon" className="h-6 w-6" />
+              <img src={vaulixText} alt="Vaulix" className="h-5 w-auto" />
+            </div>
             <p className="text-sm text-vaulix-secondary-text">Security that stays with you.</p>
           </div>
 
@@ -19,7 +23,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 border-t border-vaulix-surface-bg/20 pt-6 text-sm text-vaulix-secondary-text flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-4 border-t border-vaulix-surface-bg/20 pt-6 text-sm text-vaulix-secondary-text sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Vaulix. Privacy-first password security.</p>
           <p>Built and maintained by @yourgithubusername</p>
         </div>

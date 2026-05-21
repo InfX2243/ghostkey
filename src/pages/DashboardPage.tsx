@@ -4,6 +4,8 @@ import { addCredential, deleteCredential, deserializeVault, resetMasterPasswordW
 import { deserializeRecoveryFromBinary, serializeRecoveryToBinary } from '../lib/recoveryContainer'
 import { loadVaultById, loadVlxLocal, saveVault, saveVlxLocal, type VaultRecord } from '../lib/vaultStorage'
 
+const AUTO_LOCK_SECONDS = 1 * 60
+
 export type PageType = 'dashboard' | 'settings'
 
 export default function DashboardLayout({ activeVaultId, vaults, currentPage, setCurrentPage, onLock, onSwitchVault, onDeleteVault }: {
@@ -28,6 +30,9 @@ export default function DashboardLayout({ activeVaultId, vaults, currentPage, se
   const [currentVaultRecord, setCurrentVaultRecord] = React.useState<VaultRecord | null>(null)
   const [showSwitchModal, setShowSwitchModal] = React.useState(false)
   const [showDeleteModal, setShowDeleteModal] = React.useState(false)
+  const [timeLeft, setTimeLeft] = React.useState(AUTO_LOCK_SECONDS)
+  const expiresAtRef = React.useRef<number | null>(null)
+  const lockTriggeredRef = React.useRef(false)
 
   React.useEffect(() => {
     let mounted = true
@@ -155,8 +160,52 @@ export default function DashboardLayout({ activeVaultId, vaults, currentPage, se
     setUnlockError(null)
   }
 
+  const resetAutoLockTimer = React.useCallback(() => {
+    if (!isUnlocked) return
+    const nextExpiry = Date.now() + AUTO_LOCK_SECONDS * 1000
+    expiresAtRef.current = nextExpiry
+    lockTriggeredRef.current = false
+    setTimeLeft(AUTO_LOCK_SECONDS)
+  }, [isUnlocked])
+
+  React.useEffect(() => {
+    if (!isUnlocked) {
+      expiresAtRef.current = null
+      lockTriggeredRef.current = false
+      setTimeLeft(AUTO_LOCK_SECONDS)
+      return
+    }
+    resetAutoLockTimer()
+  }, [isUnlocked, resetAutoLockTimer])
+
+  React.useEffect(() => {
+    if (!isUnlocked) return
+
+    const interval = window.setInterval(() => {
+      const expiresAt = expiresAtRef.current
+      if (!expiresAt) return
+      const remaining = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000))
+      setTimeLeft(remaining)
+      if (remaining === 0 && !lockTriggeredRef.current) {
+        lockTriggeredRef.current = true
+        onLock()
+      }
+    }, 1000)
+
+    return () => window.clearInterval(interval)
+  }, [isUnlocked, onLock])
+
+  const minutes = Math.floor(timeLeft / 60)
+  const seconds = timeLeft % 60
+  const timerStateClass = timeLeft <= 30 ? 'text-amber-200 border-amber-300/50 bg-amber-500/10' : 'text-vaulix-main-text border-vaulix-surface-bg bg-vaulix-main-bg/20'
+  const timerLabel = `${minutes}:${seconds.toString().padStart(2, '0')}`
+
   return (
-    <div className="flex h-screen bg-[radial-gradient(circle_at_top,_rgba(77,214,255,0.06),_transparent_40%),linear-gradient(180deg,#0B0F14_0%,#111827_100%)] text-vaulix-main-text">
+    <div className="flex h-screen bg-[radial-gradient(circle_at_top,_rgba(77,214,255,0.06),_transparent_40%),linear-gradient(180deg,#0B0F14_0%,#111827_100%)] text-vaulix-main-text"
+    onMouseMove={resetAutoLockTimer}
+    onKeyDown={resetAutoLockTimer}
+    onPointerDown={resetAutoLockTimer}
+    onFocusCapture={resetAutoLockTimer}>
       <aside className="hidden w-72 flex-shrink-0 border-r border-vaulix-surface-bg bg-vaulix-dark-card/85 p-6 md:block">
         <div className="flex h-full flex-col">
           <div className="space-y-2">
@@ -208,6 +257,15 @@ export default function DashboardLayout({ activeVaultId, vaults, currentPage, se
                 <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search credentials, usernames, websites..." className="w-full bg-transparent py-3 pl-2 pr-2 text-sm text-vaulix-main-text placeholder-vaulix-secondary-text/80 focus:outline-none" />
               </div>
             </div>
+            {isUnlocked && (
+              <div className={`rounded-2xl border px-4 py-2 ${timerStateClass}`}>
+                <p className="text-[11px] uppercase tracking-[0.2em] text-vaulix-secondary-text">Auto lock</p>
+                <div className="mt-1 flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4" />
+                  <span className="font-mono text-sm font-semibold">{timerLabel}</span>
+                </div>
+              </div>
+            )}
             <div className="flex w-full max-w-[430px] items-center gap-3">
               <button onClick={handleExportVault} disabled={!serializedVlx} className="btn-secondary flex w-full items-center justify-center gap-2 rounded-2xl py-3 disabled:cursor-not-allowed disabled:opacity-50">
                 <Download className="h-4 w-4" />

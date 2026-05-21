@@ -4,6 +4,7 @@ import { type ChangeEvent, useRef, useState } from 'react'
 import CreateVaultFlow from '../components/CreateVaultFlow'
 import { PlusSquare, Key, DownloadCloud, ArrowLeft, X, HardDriveUpload, Cloud, Link as LinkIcon } from 'lucide-react'
 import type { VaultRecord } from '../lib/vaultStorage'
+import vaulixIconText from '../assets/vaulix-icon-text.svg'
 
 export default function GatewayPage({ vaultExists, vaults, onCreateVault, onContinueVault, onImportVault, onBack }: {
   vaultExists: boolean
@@ -44,7 +45,8 @@ export default function GatewayPage({ vaultExists, vaults, onCreateVault, onCont
       <main className="flex-1 flex items-center justify-center">
         <div className="w-full max-w-6xl px-6 py-12 sm:px-8 lg:px-12">
           {!isCreating && (
-            <div className="mb-8">
+            <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+              <img src={vaulixIconText} alt="Vaulix" className="h-8 w-auto" />
               <button
                 onClick={onBack}
                 className="inline-flex items-center gap-2 rounded-2xl border border-vaulix-surface-bg bg-vaulix-dark-card/80 px-4 py-2 text-sm text-vaulix-secondary-text hover:border-vaulix-accent hover:text-vaulix-main-text"

@@ -1,8 +1,10 @@
 import React from 'react'
-import { Plus, Settings as SettingsIcon, LogOut, Search, ShieldCheck, Sparkles, Lock, Eye, EyeOff, Copy, Check, Download, Pencil, Trash2 } from 'lucide-react'
+import { Plus, Settings as SettingsIcon, LogOut, Search, ShieldCheck, Sparkles, Eye, EyeOff, Copy, Check, Download, Pencil, Trash2 } from 'lucide-react'
 import { addCredential, deleteCredential, deserializeVault, resetMasterPasswordWithRecovery, rotateRecoveryWithMasterPassword, serializeVaultToBinary, unlockVault, updateCredential, type RecoveryPayloadLike, type VaultEntry } from '../lib/vaultContainer'
 import { deserializeRecoveryFromBinary, serializeRecoveryToBinary } from '../lib/recoveryContainer'
 import { loadVaultById, loadVlxLocal, saveVault, saveVlxLocal, type VaultRecord } from '../lib/vaultStorage'
+import vaulixText from '../assets/vaulix-text.svg'
+import vaulixIcon from '../assets/vaulix-icon.svg'
 
 const AUTO_LOCK_SECONDS = 5 * 60
 
@@ -209,7 +211,7 @@ export default function DashboardLayout({ activeVaultId, vaults, currentPage, se
       <aside className="hidden w-72 flex-shrink-0 border-r border-vaulix-surface-bg bg-vaulix-dark-card/85 p-6 md:block">
         <div className="flex h-full flex-col">
           <div className="space-y-2">
-            <h1 className="text-2xl font-bold text-vaulix-accent">Vaulix</h1>
+            <img src={vaulixText} alt="Vaulix" className="h-7 w-auto" />
             <p className="text-xs text-vaulix-secondary-text">Security that stays with you</p>
           </div>
 
@@ -400,7 +402,7 @@ function VaultDashboard({ vaultName, entries, isUnlocked, unlockInput, onUnlockI
         <section className="rounded-3xl border border-vaulix-surface-bg bg-vaulix-dark-card/85 px-8 py-10">
           <div className="mx-auto max-w-lg text-center">
             <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-vaulix-accent/10 text-vaulix-accent">
-              <Lock className="h-6 w-6" />
+              <img src={vaulixIcon} alt="Vaulix" className="h-8 w-auto" />
             </div>
             <h3 className="text-2xl font-semibold">Unlock your vault</h3>
             <p className="mx-auto mt-3 text-sm leading-7 text-vaulix-secondary-text">Enter your master password to decrypt credentials for this session.</p>

@@ -4,7 +4,7 @@ import { addCredential, deleteCredential, deserializeVault, resetMasterPasswordW
 import { deserializeRecoveryFromBinary, serializeRecoveryToBinary } from '../lib/recoveryContainer'
 import { loadVaultById, loadVlxLocal, saveVault, saveVlxLocal, type VaultRecord } from '../lib/vaultStorage'
 
-const AUTO_LOCK_SECONDS = 1 * 60
+const AUTO_LOCK_SECONDS = 5 * 60
 
 export type PageType = 'dashboard' | 'settings'
 

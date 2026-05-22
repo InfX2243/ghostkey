@@ -54,6 +54,20 @@ npm run build
 npm run preview
 ```
 
+## Environment
+
+Create a local environment file from `.env.example` and add your Google OAuth client ID:
+
+```bash
+cp .env.example .env.local
+```
+
+Then set:
+
+```bash
+VITE_GOOGLE_CLIENT_ID=your-google-oauth-client-id.apps.googleusercontent.com
+```
+
 ## Security Model (Current)
 
 - Master password derives wrapping key via PBKDF2-SHA256.

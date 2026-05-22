@@ -3,6 +3,7 @@
 import { type ChangeEvent, useRef, useState } from 'react'
 import CreateVaultFlow from '../components/CreateVaultFlow'
 import { PlusSquare, Key, DownloadCloud, ArrowLeft, X, HardDriveUpload, Cloud, Link as LinkIcon } from 'lucide-react'
+import { requestDriveAccessToken, listDriveVlxFiles, downloadDriveFile } from '../lib/googleDrive'
 import type { VaultRecord } from '../lib/vaultStorage'
 import vaulixIconText from '../assets/vaulix-icon-text.svg'
 
@@ -17,6 +18,9 @@ export default function GatewayPage({ vaultExists, vaults, onCreateVault, onCont
   const [isCreating, setIsCreating] = useState(false)
   const [isImporting, setIsImporting] = useState(false)
   const [showImportOptions, setShowImportOptions] = useState(false)
+  const [showDriveImport, setShowDriveImport] = useState(false)
+  const [driveImportStatus, setDriveImportStatus] = useState<string | null>(null)
+  const [driveFiles, setDriveFiles] = useState<Array<{ id: string; name: string; modifiedTime: string }>>([])
   const [showVaultPicker, setShowVaultPicker] = useState(false)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
@@ -37,6 +41,40 @@ export default function GatewayPage({ vaultExists, vaults, onCreateVault, onCont
     } finally {
       setIsImporting(false)
       event.target.value = ''
+    }
+  }
+
+  const loadDriveFiles = async () => {
+    setDriveImportStatus('Connecting to Google Drive…')
+    try {
+      const accessToken = await requestDriveAccessToken()
+      const files = await listDriveVlxFiles(accessToken)
+      setDriveFiles(files)
+      setDriveImportStatus(files.length ? 'Choose a .vlx file from your Drive.' : 'No .vlx backups found in your Drive.')
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unable to access Google Drive.'
+      setDriveImportStatus(message)
+    }
+  }
+
+  const handleImportFromDrive = async () => {
+    setShowImportOptions(false)
+    setShowDriveImport(true)
+    setDriveFiles([])
+    await loadDriveFiles()
+  }
+
+  const handleDriveFileSelection = async (fileId: string, fileName: string) => {
+    setDriveImportStatus('Downloading vault from Google Drive…')
+    try {
+      const accessToken = await requestDriveAccessToken()
+      const blob = await downloadDriveFile(accessToken, fileId)
+      const file = new File([blob], fileName, { type: 'application/octet-stream' })
+      await onImportVault(file)
+      setShowDriveImport(false)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unable to download vault from Google Drive.'
+      setDriveImportStatus(message)
     }
   }
 
@@ -123,12 +161,12 @@ export default function GatewayPage({ vaultExists, vaults, onCreateVault, onCont
                   </button>
 
                   <button
-                    onClick={() => alert('Google Drive import UI will be enabled in a future update.')}
+                    onClick={handleImportFromDrive}
                     className="rounded-2xl border border-vaulix-surface-bg bg-vaulix-main-bg/20 p-4 text-left transition-all hover:border-vaulix-accent"
                   >
                     <Cloud className="h-5 w-5 text-vaulix-accent" />
                     <p className="mt-3 text-sm font-semibold">Google Drive</p>
-                    <p className="mt-1 text-xs text-vaulix-secondary-text">Coming soon (frontend ready).</p>
+                    <p className="mt-1 text-xs text-vaulix-secondary-text">Select a `.vlx` file from your Google Drive.</p>
                   </button>
 
                   <button
@@ -143,6 +181,50 @@ export default function GatewayPage({ vaultExists, vaults, onCreateVault, onCont
 
                 <div className="mt-5 flex justify-end">
                   <button onClick={() => setShowImportOptions(false)} className="btn-secondary">Close</button>
+                </div>
+              </div>
+            </div>
+          )}
+          {showDriveImport && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+              <div className="w-full max-w-xl rounded-3xl border border-vaulix-surface-bg bg-vaulix-dark-card/95 p-6 sm:p-7">
+                <div className="mb-6 flex items-center justify-between">
+                  <div>
+                    <h3 className="text-xl font-semibold">Google Drive import</h3>
+                    <p className="mt-1 text-sm text-vaulix-secondary-text">Pick a `.vlx` backup from your Drive.</p>
+                  </div>
+                  <button onClick={() => setShowDriveImport(false)} className="rounded-xl border border-vaulix-surface-bg p-2 text-vaulix-secondary-text hover:text-vaulix-main-text">
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="space-y-3">
+                  {driveFiles.length > 0 ? (
+                    driveFiles.map((file) => (
+                      <button
+                        key={file.id}
+                        onClick={() => void handleDriveFileSelection(file.id, file.name)}
+                        className="w-full rounded-2xl border border-vaulix-surface-bg bg-vaulix-main-bg/20 p-4 text-left transition-all hover:border-vaulix-accent"
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <p className="text-sm font-semibold text-vaulix-main-text">{file.name}</p>
+                          <p className="text-xs text-vaulix-secondary-text">{new Date(file.modifiedTime).toLocaleDateString()}</p>
+                        </div>
+                      </button>
+                    ))
+                  ) : (
+                    <div className="rounded-2xl border border-vaulix-surface-bg bg-vaulix-main-bg/20 p-4 text-sm text-vaulix-secondary-text">
+                      {driveImportStatus || 'Loading files from Google Drive…'}
+                    </div>
+                  )}
+                </div>
+
+                {driveImportStatus && driveFiles.length > 0 && (
+                  <p className="mt-4 text-sm text-vaulix-secondary-text">{driveImportStatus}</p>
+                )}
+
+                <div className="mt-5 flex justify-end gap-3">
+                  <button onClick={() => setShowDriveImport(false)} className="btn-secondary">Close</button>
                 </div>
               </div>
             </div>

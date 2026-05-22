@@ -1,8 +1,9 @@
 import React from 'react'
-import { Plus, Settings as SettingsIcon, LogOut, Search, ShieldCheck, Sparkles, Eye, EyeOff, Copy, Check, Download, Pencil, Trash2, Menu, X } from 'lucide-react'
+import { Plus, Settings as SettingsIcon, LogOut, Search, ShieldCheck, Sparkles, Eye, EyeOff, Copy, Check, Download, Pencil, Trash2, Menu, X, Cloud } from 'lucide-react'
 import { addCredential, deleteCredential, deserializeVault, resetMasterPasswordWithRecovery, rotateRecoveryWithMasterPassword, serializeVaultToBinary, unlockVault, updateCredential, type RecoveryPayloadLike, type VaultEntry } from '../lib/vaultContainer'
 import { deserializeRecoveryFromBinary, serializeRecoveryToBinary } from '../lib/recoveryContainer'
 import { loadVaultById, loadVlxLocal, saveVault, saveVlxLocal, type VaultRecord } from '../lib/vaultStorage'
+import { requestDriveAccessToken, getOrCreateVaulixFolderId, uploadFileToDrive } from '../lib/googleDrive'
 import vaulixText from '../assets/vaulix-text.svg'
 import vaulixIcon from '../assets/vaulix-icon.svg'
 
@@ -33,6 +34,9 @@ export default function DashboardLayout({ activeVaultId, vaults, currentPage, se
   const [showSwitchModal, setShowSwitchModal] = React.useState(false)
   const [showDeleteModal, setShowDeleteModal] = React.useState(false)
   const [showMobileMenu, setShowMobileMenu] = React.useState(false)
+  const [showExportOptions, setShowExportOptions] = React.useState(false)
+  const [driveExportStatus, setDriveExportStatus] = React.useState<string | null>(null)
+  const [isDriveExporting, setIsDriveExporting] = React.useState(false)
   const [timeLeft, setTimeLeft] = React.useState(AUTO_LOCK_SECONDS)
   const expiresAtRef = React.useRef<number | null>(null)
   const lockTriggeredRef = React.useRef(false)
@@ -130,6 +134,17 @@ export default function DashboardLayout({ activeVaultId, vaults, currentPage, se
       alert('No vault data available to export.')
       return
     }
+
+    setDriveExportStatus(null)
+    setShowExportOptions(true)
+  }
+
+  const handleExportLocal = async () => {
+    if (!serializedVlx) {
+      alert('No vault data available to export.')
+      return
+    }
+
     const vlx = await deserializeVault(serializedVlx)
     const binary = await serializeVaultToBinary(vlx)
     const blob = new Blob([binary], { type: 'application/octet-stream' })
@@ -142,6 +157,32 @@ export default function DashboardLayout({ activeVaultId, vaults, currentPage, se
     link.click()
     link.remove()
     URL.revokeObjectURL(url)
+    setShowExportOptions(false)
+  }
+
+  const handleExportToDrive = async () => {
+    if (!serializedVlx) {
+      alert('No vault data available to export.')
+      return
+    }
+
+    try {
+      setDriveExportStatus('Connecting to Google Drive…')
+      setIsDriveExporting(true)
+      const accessToken = await requestDriveAccessToken()
+      setDriveExportStatus('Preparing drive upload…')
+      const folderId = await getOrCreateVaulixFolderId(accessToken)
+      const vlx = await deserializeVault(serializedVlx)
+      const binary = await serializeVaultToBinary(vlx)
+      const file = new File([binary], `${vaultName.toLowerCase().replace(/[^a-z0-9_-]/gi, '-') || 'vaulix-vault'}-${new Date().toISOString().slice(0, 10)}.vlx`, { type: 'application/octet-stream' })
+      await uploadFileToDrive(accessToken, file, folderId)
+      setDriveExportStatus('Your vault has been exported to Google Drive.')
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unable to export to Google Drive.'
+      setDriveExportStatus(message)
+    } finally {
+      setIsDriveExporting(false)
+    }
   }
 
   const filteredEntries = entries.filter((entry) => {
@@ -407,6 +448,51 @@ export default function DashboardLayout({ activeVaultId, vaults, currentPage, se
             setShowDeleteModal(false)
           }}
         />
+      )}
+      {showExportOptions && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-xl rounded-3xl border border-vaulix-surface-bg bg-vaulix-dark-card/95 p-6 sm:p-7">
+            <div className="mb-6 flex items-center justify-between">
+              <div>
+                <h3 className="text-xl font-semibold">Export vault</h3>
+                <p className="mt-1 text-sm text-vaulix-secondary-text">Choose where to export your encrypted vault backup.</p>
+              </div>
+              <button onClick={() => { setShowExportOptions(false); setDriveExportStatus(null) }} className="rounded-xl border border-vaulix-surface-bg p-2 text-vaulix-secondary-text hover:text-vaulix-main-text">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <button
+                onClick={handleExportLocal}
+                className="rounded-2xl border border-vaulix-surface-bg bg-vaulix-main-bg/20 p-4 text-left transition-all hover:border-vaulix-accent"
+              >
+                <Download className="h-5 w-5 text-vaulix-accent" />
+                <p className="mt-3 text-sm font-semibold">Download locally</p>
+                <p className="mt-1 text-xs text-vaulix-secondary-text">Save the `.vlx` file to your device.</p>
+              </button>
+              <button
+                onClick={handleExportToDrive}
+                disabled={isDriveExporting}
+                className="rounded-2xl border border-vaulix-surface-bg bg-vaulix-main-bg/20 p-4 text-left transition-all hover:border-vaulix-accent disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <Cloud className="h-5 w-5 text-vaulix-accent" />
+                <p className="mt-3 text-sm font-semibold">Upload to Google Drive</p>
+                <p className="mt-1 text-xs text-vaulix-secondary-text">Save your backup directly to Drive.</p>
+              </button>
+            </div>
+
+            {driveExportStatus && (
+              <div className="mt-5 rounded-2xl border border-vaulix-surface-bg bg-vaulix-main-bg/20 p-4 text-sm text-vaulix-secondary-text">
+                {driveExportStatus}
+              </div>
+            )}
+
+            <div className="mt-5 flex justify-end gap-3">
+              <button onClick={() => { setShowExportOptions(false); setDriveExportStatus(null) }} className="btn-secondary">Cancel</button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )
